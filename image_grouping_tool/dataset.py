@@ -7,6 +7,7 @@ from pathlib import Path
 import torchvision
 from torchvision.io import read_image
 import os
+import cv2
 
 
 class ImageFolderDataset(Dataset):
@@ -24,9 +25,12 @@ class ImageFolderDataset(Dataset):
         self.transform = transform
 
     def __getitem__(self, idx) -> torch.Tensor:
-        img = read_image(
-            str(self.image_list[idx]), torchvision.io.ImageReadMode.RGB
-        ).float() * (1.0 / 255.0)
+
+        img = cv2.imread(str(self.image_list[idx]), cv2.IMREAD_COLOR)
+        img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+        img = torch.from_numpy(img)
+        img = img.permute(2, 0, 1)
+        img = img.float() * (1.0 / 255.0)
 
         if self.transform is not None:
             return self.transform(img)
@@ -38,7 +42,8 @@ class ImageFolderDataset(Dataset):
 
 
 if __name__ == "__main__":
-    dataset = ImageFolderDataset("/data/ssd1/Datasets/Plantas/")
-    print(dataset.image_list, len(dataset))
+    dataset = ImageFolderDataset("/data/disk1/datasets/ppe-dataset/images")
+    # print(dataset.image_list, len(dataset))
     image = dataset[0]
     print(image.size())
+    print(dataset.image_list[0])
